@@ -209,6 +209,93 @@
     satSlider.addEventListener('input', updateColour);
     lightSlider.addEventListener('input', updateColour);
     updateColour();
+
+    // 1. Sample W3C List (Sorted by Hex value to prepare for your straddling cascade)
+const w3cColors = [
+  { name: "Black", hex: "#000000" },
+  { name: "Navy", hex: "#000080" },
+  { name: "DarkBlue", hex: "#00008B" },
+  { name: "MediumBlue", hex: "#0000CD" },
+  { name: "Blue", hex: "#0000FF" },
+  { name: "DarkGreen", hex: "#006400" },
+  { name: "Green", hex: "#008000" },
+  { name: "Teal", hex: "#008080" },
+  { name: "DeepSkyBlue", hex: "#00BFFF" },
+  { name: "Aqua / Cyan", hex: "#00FFFF" },
+  { name: "Coral", hex: "#FF7F50" },
+  { name: "Gold", hex: "#FFD700" },
+  { name: "Yellow", hex: "#FFFF00" },
+  { name: "White", hex: "#FFFFFF" }
+  // ... Add remaining 148 W3C colors here
+];
+
+const w3cSelect = document.getElementById("w3c-select");
+
+// 2. Populate the dropdown
+w3cColors.forEach((color) => {
+  const option = document.createElement("option");
+  option.value = color.hex;
+  option.textContent = `${color.name} (${color.hex})`;
+  w3cSelect.appendChild(option);
+});
+
+// 3. Enable Mouse-Wheel Scrolling on the closed dropdown
+w3cSelect.addEventListener("wheel", (e) => {
+  e.preventDefault(); // Stops the whole page from scrolling
+  if (e.deltaY > 0 && w3cSelect.selectedIndex < w3cSelect.options.length - 1) {
+    w3cSelect.selectedIndex++;
+  } else if (e.deltaY < 0 && w3cSelect.selectedIndex > 0) {
+    w3cSelect.selectedIndex--;
+  }
+  // Trigger the change event manually
+  w3cSelect.dispatchEvent(new Event("change"));
+}, { passive: false });
+
+// 4. Sync Dropdown Selection -> Hex & HSL Sliders
+w3cSelect.addEventListener("change", (e) => {
+  const hex = e.target.value;
+  const hsl = hexToHSL(hex);
+  
+  // Update your existing slider inputs (adjust IDs to match your index.html)
+  document.getElementById("hue-slider").value = hsl.h;
+  document.getElementById("sat-slider").value = hsl.s;
+  document.getElementById("light-slider").value = hsl.l;
+  
+  // Call your existing function that updates the screen & text
+  // e.g., updateColorDisplay(); 
+});
+
+// Helper: Convert Hex to HSL so your sliders stay in sync
+function hexToHSL(H) {
+  let r = 0, g = 0, b = 0;
+  if (H.length == 4) {
+    r = "0x" + H[1] + H[1];
+    g = "0x" + H[2] + H[2];
+    b = "0x" + H[3] + H[3];
+  } else if (H.length == 7) {
+    r = "0x" + H[1] + H[2];
+    g = "0x" + H[3] + H[4];
+    b = "0x" + H[5] + H[6];
+  }
+  r /= 255; g /= 255; b /= 255;
+  let cmin = Math.min(r,g,b), cmax = Math.max(r,g,b), delta = cmax - cmin;
+  let h = 0, s = 0, l = 0;
+
+  if (delta == 0) h = 0;
+  else if (cmax == r) h = ((g - b) / delta) % 6;
+  else if (cmax == g) h = (b - r) / delta + 2;
+  else h = (r - g) / delta + 4;
+
+  h = Math.round(h * 60);
+  if (h < 0) h += 360;
+  l = (cmax + cmin) / 2;
+  s = delta == 0 ? 0 : delta / (1 - Math.abs(2 * l - 1));
+  s = +(s * 100).toFixed(0);
+  l = +(l * 100).toFixed(0);
+
+  return { h, s, l };
+}
+
   </script>
 
 </body>
